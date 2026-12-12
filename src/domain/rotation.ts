@@ -1,7 +1,7 @@
 import type { Player, TeamAssignment } from './types'
 
 export function validateTeamConfiguration(playerCount: number, teamSize: number): string | null {
-  if (teamSize < 2) return 'Team size must be at least 2.'
+  if (!Number.isInteger(teamSize) || teamSize < 2) return 'Team size must be a whole number of at least 2.'
   if (playerCount < teamSize * 2) return 'Team competition requires at least two complete teams.'
   if (playerCount % teamSize !== 0) return `${playerCount} players cannot be divided into teams of ${teamSize}.`
   return null

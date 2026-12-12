@@ -1,5 +1,6 @@
 import type { CompetitionKind, League, LeagueNight, Player, SeasonConfig } from './domain/types'
-import { generateTeams } from './domain/rotation'
+import { generateTeams, validateTeamConfiguration } from './domain/rotation'
+import { MAX_HOLES, MAX_NIGHTS, placementError, wholeNumberInRange } from './domain/validation'
 
 export function id(prefix: string) { return `${prefix}-${crypto.randomUUID()}` }
 
@@ -13,7 +14,15 @@ export function createLeague(input: {
   individual: boolean; team: boolean; holes: number; teamSize: number; direction: 'lowest' | 'highest'; manualTeams: boolean
   individualPoints?: number[]; teamPoints?: number[]
 }): League {
+  if (!wholeNumberInRange(input.nights, 1, MAX_NIGHTS) || !wholeNumberInRange(input.holes, 1, MAX_HOLES)) {
+    throw new Error('League nights or holes are outside the supported whole-number range.')
+  }
+  if (!input.individual && !input.team) throw new Error('Enable at least one competition.')
   const players: Player[] = input.playerNames.map((name, index) => ({ id: `player-${index + 1}`, name: name.trim() }))
+  if (input.team) {
+    const error = validateTeamConfiguration(players.length, input.teamSize)
+    if (error) throw new Error(error)
+  }
   const teamCount = input.team ? players.length / input.teamSize : 0
   const config: SeasonConfig = {
     direction: input.direction,
@@ -24,6 +33,12 @@ export function createLeague(input: {
       team: { kind: 'team', enabled: input.team, holes: input.holes, teamSize: input.teamSize, points: input.teamPoints ?? defaultPoints(teamCount, 'team', input.direction) },
     },
   }
+  for (const competition of Object.values(config.competitions)) {
+    if (!competition.enabled) continue
+    const count = competition.kind === 'individual' ? players.length : teamCount
+    const error = placementError(competition.points, count, config.direction)
+    if (error) throw new Error(error)
+  }
   const nights: LeagueNight[] = Array.from({ length: input.nights }, (_, index) => ({
     id: `night-${index + 1}`,
     number: index + 1,
@@ -31,6 +46,12 @@ export function createLeague(input: {
     teams: input.team ? generateTeams(players, input.teamSize, index + 1) : [],
   }))
   return { id: id('league'), name: input.leagueName.trim(), season: { id: id('season'), name: input.seasonName.trim(), startDate: input.startDate, players, config, nights } }
+}
+
+export function updateNightCourse(league: League, nightId: string, course: string): League {
+  const nights = league.season.nights.map(night =>
+    night.id === nightId ? { ...night, course: course.trim() || undefined } : night)
+  return { ...league, season: { ...league.season, nights } }
 }
 
 function addWeeks(date: string, weeks: number) {

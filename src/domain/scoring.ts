@@ -16,14 +16,21 @@ export function awardPlacementPoints(scores: Record<Id, number>, points: number[
 }
 
 export function isNightComplete(night: LeagueNight, players: Player[], config: SeasonConfig): boolean {
+  return Boolean(night.result?.finalizedAt) && hasValidScores(night, players, config)
+}
+
+export function hasValidScores(night: LeagueNight, players: Player[], config: SeasonConfig): boolean {
   const result = night.result
-  if (!result?.finalizedAt) return false
-  if (config.competitions.individual.enabled && (!result.individualScores || players.some(player => !validScore(result.individualScores?.[player.id])))) return false
-  if (config.competitions.team.enabled && (!result.teamScores || night.teams.some(team => !validScore(result.teamScores?.[team.id])))) return false
+  if (!result) return false
+  if (config.competitions.individual.enabled && !validScorecard(result.individualScores, players)) return false
+  if (config.competitions.team.enabled && !validScorecard(result.teamScores, night.teams)) return false
   return true
 }
 
-function validScore(value: unknown): value is number { return typeof value === 'number' && Number.isFinite(value) && value > 0 }
+function validScorecard(scores: Record<Id, number> | undefined, entries: { id: Id }[]) {
+  return Boolean(scores && entries.length && Object.keys(scores).length === entries.length &&
+    entries.every(({ id }) => Object.hasOwn(scores, id) && Number.isInteger(scores[id]) && scores[id] > 0))
+}
 
 export function calculateStandings(players: Player[], nights: LeagueNight[], config: SeasonConfig): Standing[] {
   const totals = Object.fromEntries(players.map(player => [player.id, { individual: 0, team: 0, nights: 0 }]))

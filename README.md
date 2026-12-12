@@ -36,6 +36,8 @@ Vitest covers scoring, ties, standings, corrections, rotations, invalid team con
 
 Data is stored only in the current browser. It is not synchronized, backed up, or shared across devices. Authentication, handicaps, hole-by-hole scoring, cloud persistence, and simulator integrations are intentionally outside v0.1.
 
+Full league configuration editing after initial creation is deferred. You can still edit upcoming schedules and team assignments, correct course names on finalized nights, and correct scores.
+
 ## Deployment
 
 Pull requests run linting, tests, and a production build. Merges to `main` also deploy `dist/` through GitHub Actions. In repository **Settings → Pages**, select **GitHub Actions** as the source. The site will be available at <https://sloj88.github.io/the-turn/>.
