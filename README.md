@@ -65,6 +65,8 @@ To exercise the cloud client when integrating it, copy `.env.example` to `.env.l
 
 The pgTAP suite exercises commissioner isolation, anonymous grants, share token validation and revocation, cross-league and cross-night references, score validation, stale writes, assignment locking, and correction history. Vitest covers the local/demo store, scoring, cloud RPC argument mapping, and callback and share URL handling.
 
+With the full local stack running, `TURN_TEST_LOCAL_SUPABASE=1 npm test -- src/cloud/standings.integration.test.ts` creates a local fixture and checks team standings from both owner and shared Data API reads. CI runs this round trip alongside pgTAP.
+
 ### Storage and access
 
 - Each league belongs to one Auth user. Player records are independent and a season roster binds players to season-scoped domain IDs. Composite foreign keys constrain roster, team, and result references. The schema accommodates multiple seasons per league. The creation RPC creates one league and its first season.

@@ -64,6 +64,7 @@ create table turn_private.team_members (
   season_id uuid not null,
   night_id text not null,
   team_id text not null,
+  -- Season roster ID, the same ID returned in season.players[].id.
   player_id text not null,
   position integer not null check (position > 0),
   primary key (season_id, night_id, player_id),
