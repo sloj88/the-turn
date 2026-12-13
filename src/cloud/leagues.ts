@@ -4,6 +4,7 @@ import type { Id, League, LeagueNight, RoundResult } from '../domain/types'
 export interface OwnedLeague {
   league: League
   nightRevisions: Record<Id, number>
+  sharingEnabled: boolean
 }
 
 interface SeasonSummary {
