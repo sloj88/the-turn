@@ -46,9 +46,9 @@ Pull requests run linting, tests, and a production build. Merges to `main` also 
 
 [MIT](LICENSE) © 2026 sloj88
 
-## Cloud foundation (v0.2)
+## Shared leagues (v0.2)
 
-The app still uses the v0.1 browser store for the local league and demo. The cloud client, auth helpers, hash route helpers, and cloud league store are available for integration. Shared pages and commissioner UI are planned for PR #3.
+With Supabase configured, choose **Commissioner sign-in** on the landing page. Open the emailed link in the same browser, create or open a cloud league, then use **Share league** to give friends a read-only link. Visitors see the latest data when they open the link or choose **Refresh league**. Local and demo leagues continue to use the v0.1 browser store and remain available independently of Supabase.
 
 ### Develop and test locally
 
@@ -59,9 +59,9 @@ npx --yes supabase@3.6.0 start
 npx --yes supabase@3.6.0 test db
 ```
 
-For database-only testing or CI, use `npx --yes supabase@3.6.0 db start` in place of `start`. After editing a migration, `npx --yes supabase@3.6.0 db reset` rebuilds the **local** database and deletes its local data. Stop the stack with `npx --yes supabase@3.6.0 stop`.
+For SQL-only testing, use `npx --yes supabase@3.6.0 db start` in place of `start`. Use `npx --yes supabase@3.6.0 migration up --local` to apply pending migrations to an existing local stack. Stop the stack with `npx --yes supabase@3.6.0 stop`.
 
-To exercise the cloud client when integrating it, copy `.env.example` to `.env.local`. Use the API URL and **publishable key** from `supabase status` for `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Privileged keys, database credentials, and access tokens do not belong in Vite variables or Git. Local Auth email is captured in Mailpit, whose URL is also shown by the CLI.
+Copy `.env.example` to `.env.local`. Use the API URL and **publishable key** from `supabase status` for `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Privileged keys, database credentials, and access tokens do not belong in Vite variables or Git. Run `npm run dev` and open the app under `/the-turn/`. Local Auth email is captured in Mailpit, whose URL is also shown by the CLI.
 
 The pgTAP suite exercises commissioner isolation, anonymous grants, share token validation and revocation, cross-league and cross-night references, score validation, stale writes, assignment locking, and correction history. Vitest covers the local/demo store, scoring, cloud RPC argument mapping, and callback and share URL handling.
 
@@ -74,12 +74,11 @@ With the full local stack running, `TURN_TEST_LOCAL_SUPABASE=1 npm test -- src/c
 - Each night has a revision checked under a row lock. On `PT409`, reload the night before retrying. Owner reads return revisions separately from the existing `League` domain shape. Standings remain derived by the TypeScript scoring engine.
 - RLS and restrictive policies deny direct access to every application table. Fixed-search-path RPCs grant specific actions. Each owner RPC derives identity from Auth and checks ownership. The anonymous RPC only accepts an opaque share token and returns the allowlisted season view.
 - Sharing starts off. Enabling or rotating sharing issues a new 256-bit token for that season and stores only its SHA-256 digest. A new token supersedes the previous link. Revocation clears the digest. Treat the link as a bearer credential. Public reads include the roster, schedule, teams and latest scores. They omit account IDs, email, and audit data. The intended URL is `/the-turn/#/shared/<token>`.
+- The commissioner’s browser remembers the link it created. On another device, the commissioner can revoke sharing or replace the link, which invalidates the old one. The server cannot recover a link from its digest.
 
 ### Hosted activation (requires separate approval)
 
 1. Verify the target project and migration status before linking the CLI to the dedicated project with `supabase link --project-ref <project-ref>`. Review `supabase db push --linked --dry-run` before applying with `supabase db push --linked`. Keep the Data API exposed schema set to `public` for this app. Leave `turn_private` unexposed.
 2. Enable email Auth and choose the commissioner signup policy. For open signups, retain the confirmation and magic-link email templates that use `{{ .ConfirmationURL }}`. If signups are restricted, provision commissioner accounts separately. Set the Auth Site URL and allow the exact callback `https://sloj88.github.io/the-turn/`. Add `http://localhost:5173/the-turn/` or `http://127.0.0.1:5173/the-turn/` only if using hosted Auth during development.
 3. Configure custom SMTP before relying on external deliveries. Supabase's built-in mail service restricts recipients and rate limits sending. The PKCE link must be opened in the browser that requested it. It returns a one-time code in the query string, leaving the hash available for app navigation. [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls) · [Supabase SMTP limitations](https://supabase.com/docs/guides/auth/auth-smtp)
-4. Supply the hosted URL and publishable key to the approved Pages build once PR #3 wires up the cloud UI. Exercise sign-in, recovery from expired links, result conflict handling, sharing and revocation before rollout.
-
-PR #3 will connect the auth helpers to the app lifecycle, add commissioner and read-only shared pages, and expose linking, revocation, and conflict feedback. Local and demo mode remain independent of cloud availability.
+4. To smoke-test before a Pages rollout, put only the hosted URL and publishable key in a local `.env.local`, allow the exact local callback from step 2, and run Vite. Create a test league, finalize and correct a score, copy the share link into a signed-out window, and confirm it stops opening after revocation. For an approved Pages rollout, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in GitHub **Settings → Secrets and variables → Actions → Variables**, then run **CI and Pages** from `main`. Pages builds without these values show the local league and demo only.

@@ -105,6 +105,22 @@ table { border-collapse:collapse;width:100%;min-width:720px; } th,td { padding:1
 input[aria-invalid="true"] { border-color:#9b3d36; }
 .next-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1rem; }
 .course-editor { width:100%; max-width:26rem; margin:.6rem 0; }
+.setup-fields,.league-content { min-inline-size:0; border:0; padding:0; margin:0; background:transparent; }
+.setup-fields { display:grid; gap:1.5rem; }
+.cloud-entry { display:block; margin-top:1rem; }
+.cloud-page { max-width:42rem; }
+.cloud-form { display:grid; gap:1rem; }
+.cloud-form > p { margin:0; }
+.cloud-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.cloud-toolbar p { margin:0; overflow-wrap:anywhere; }
+.cloud-leagues { display:grid; gap:.75rem; padding:0; margin:0; list-style:none; }
+.cloud-leagues button { width:100%; text-align:left; }
+.cloud-leagues span { display:block; margin-top:.35rem; font-weight:400; }
+.sidebar-actions { flex-wrap:wrap; }
+.cloud-shell-signout .text-button { color:rgba(247,243,232,.8); font-size:.75rem; }
+.cloud-feedback,.share-panel { margin:1rem clamp(1rem,4vw,3rem) 0; }
+.cloud-feedback { padding:.75rem; background:var(--ivory); border:1px solid var(--line); }
+.share-panel .cloud-toolbar { margin-top:1rem; }
 .mobile-league-actions { display:none; }
 @media (max-width:850px) {
   .mobile-league-actions { display:block; padding:.65rem 1rem; background:var(--green); }
@@ -116,7 +132,7 @@ input[aria-invalid="true"] { border-color:#9b3d36; }
 .mobile-header,.mobile-nav { display:none; }
 
 @media (max-width:850px) {
-  .hero { grid-template-columns:1fr;padding:4rem 0; }.hero-card { max-width:520px; }.landing-footer { gap:1rem; }.app-shell { display:block; }.sidebar { display:none; }.mobile-header { height:4rem;background:var(--green);color:var(--ivory);display:flex;align-items:center;justify-content:space-between;padding:0 1rem;position:sticky;top:0;z-index:5; }.mobile-header .brand-mark { width:2.2rem;height:2.2rem; }.mobile-header>strong { font:600 .9rem 'Playfair Display',serif; }.app-main { padding-bottom:4.5rem; }.mobile-nav { position:fixed;z-index:10;bottom:0;left:0;right:0;height:4.3rem;background:var(--green);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom); }.mobile-nav button { border:0;background:none;color:rgba(247,243,232,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem; }.mobile-nav button.active { color:var(--gold); }.mobile-nav button>span { font-size:1.15rem; }.mobile-nav small { font-size:.6rem; }.page { padding:2rem 1rem; }.dashboard-grid,.score-layout { grid-template-columns:1fr; }.next-panel { grid-row:auto; }.scoring-note { position:static; }.form-grid,.player-list { grid-template-columns:1fr; }
+  .hero { grid-template-columns:1fr;padding:4rem 0; }.hero-card { max-width:520px; }.landing-footer { gap:1rem; }.app-shell { display:block; }.sidebar { display:none; }.mobile-header { height:4rem;background:var(--green);color:var(--ivory);display:flex;align-items:center;justify-content:space-between;padding:0 1rem;position:sticky;top:0;z-index:5; }.mobile-header .brand-mark { width:2.2rem;height:2.2rem; }.mobile-header>strong { font:600 .9rem 'Playfair Display',serif; }.app-main { padding-bottom:4.5rem; }.mobile-nav { position:fixed;z-index:10;bottom:0;left:0;right:0;height:4.3rem;background:var(--green);display:grid;grid-auto-columns:1fr;grid-auto-flow:column;padding-bottom:env(safe-area-inset-bottom); }.mobile-nav button { border:0;background:none;color:rgba(247,243,232,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem; }.mobile-nav button.active { color:var(--gold); }.mobile-nav button>span { font-size:1.15rem; }.mobile-nav small { font-size:.6rem; }.page { padding:2rem 1rem; }.dashboard-grid,.score-layout { grid-template-columns:1fr; }.next-panel { grid-row:auto; }.scoring-note { position:static; }.form-grid,.player-list { grid-template-columns:1fr; }
 }
 @media (max-width:560px) {
   .landing-nav { height:5.5rem; }.landing-nav .eyebrow { display:none; }.hero { padding:3rem 0;gap:3rem; }.hero h1 { font-size:3.4rem; }.hero-actions { display:grid; }.landing-footer { display:grid; }.setup { margin:2.5rem auto; }.setup h1 { font-size:2.8rem; }.check-row { display:grid;gap:.8rem; }.score-form { padding:1rem; }.score-group>label { grid-template-columns:1fr 7rem; }.score-group>label>b { grid-column:2;text-align:left;margin-top:-.7rem; }.schedule-card { grid-template-columns:3.8rem 1fr; }.team-edit { grid-template-columns:1fr; }.team-edit b { margin-top:.6rem; }.page-head h1 { font-size:2.55rem; }.night-number { font-size:3.5rem; }.landing { padding-inline:1rem; }

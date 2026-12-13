@@ -30,6 +30,8 @@ insert into fixture select 'a', turn_create_league(value::jsonb)::text from fixt
 select is((select count(*) from turn_list_seasons()), 1::bigint, 'A can create and list their league');
 select is(turn_get_owned((select value::uuid from fixture where key = 'a'))->'nightRevisions'->>'night-1',
   '0', 'A can load their league and initial revisions');
+select is(turn_get_owned((select value::uuid from fixture where key = 'a'))->'sharingEnabled',
+  'false'::jsonb, 'Owner sees that a new league is private');
 select is(turn_get_shared(repeat('0', 64)), null::jsonb, 'Invalid token is indistinguishable from a missing league');
 select is(turn_update_night((select value::uuid from fixture where key = 'a'), 'night-1', 0, 'First course', '2026-12-13',
   '[{"id":"t1","playerIds":["a","c"]},{"id":"t2","playerIds":["b","d"]}]'), 1, 'A can edit course and teams');
@@ -59,6 +61,8 @@ select is(turn_update_night((select value::uuid from fixture where key = 'a'), '
 select is(turn_record_result((select value::uuid from fixture where key = 'a'),
   'night-1', 3, '{"a":39,"b":41,"c":42,"d":43}', '{"t1":38,"t2":39}'), 4, 'A can correct finalized scores');
 insert into fixture select 'token', turn_set_share(value::uuid, true) from fixture where key = 'a';
+select is(turn_get_owned((select value::uuid from fixture where key = 'a'))->'sharingEnabled',
+  'true'::jsonb, 'Owner sees that a share link is active');
 
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
 insert into fixture select 'b', turn_create_league(jsonb_set(value::jsonb, '{name}', '"B league"'))::text from fixture where key = 'setup';
@@ -115,6 +119,8 @@ select is(turn_get_shared((select value from fixture where key = 'token')), null
 select is(turn_get_shared((select value from fixture where key = 'replacement-token'))->>'name', 'A league', 'New link works');
 set local role authenticated;
 select is(turn_set_share((select value::uuid from fixture where key = 'a'), false), null::text, 'A can revoke sharing');
+select is(turn_get_owned((select value::uuid from fixture where key = 'a'))->'sharingEnabled',
+  'false'::jsonb, 'Owner sees that sharing is off after revocation');
 set local role anon;
 select is(turn_get_shared((select value from fixture where key = 'replacement-token')), null::jsonb, 'Revoked token exposes nothing');
 reset role;
