@@ -11,6 +11,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "@vitejs/plugin-react": "latest",
     "react": "latest",
     "react-dom": "latest",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@eslint/js": "latest",
+    "@types/node": "^22.20.8",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "eslint": "latest",

@@ -28,9 +28,24 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx --yes supabase@3.6.0 start --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: npx --yes supabase@3.6.0 test db
+      - run: npm test -- src/cloud/standings.integration.test.ts
+        env:
+          TURN_TEST_LOCAL_SUPABASE: '1'
+
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, database]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
