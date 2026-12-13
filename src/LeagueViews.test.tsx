@@ -12,6 +12,14 @@ const props = {
 }
 
 describe('shared league views', () => {
+  it.each(['clubhouse', 'scorecard', 'schedule'] as const)('shows full team member names on the %s', view => {
+    const page = renderToStaticMarkup(<LeagueShell {...props} view={view} edit={{
+      saveCourse: () => true, saveResult: () => true, saveSchedule: () => true,
+    }} />)
+    expect(page).toContain('Maya Chen + Theo Brooks')
+    expect(page).toContain('Nora Flores + Cal Mercer')
+  })
+
   it('includes completed scores and upcoming dates without exposing editing controls', () => {
     const page = renderToStaticMarkup(<LeagueShell {...props} view="schedule" />)
     expect(page).toContain('North Star Golf Club')

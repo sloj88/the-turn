@@ -146,7 +146,7 @@ function navIcon(item: View) { return <span aria-hidden="true">{{ clubhouse: 'âŒ
 function title(value: string) { return value[0].toUpperCase() + value.slice(1) }
 function formatDate(value?: string) { if (!value) return 'Date TBD'; return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${value}T12:00:00`)) }
 function playerName(league: League, id: string) { return league.season.players.find(player => player.id === id)?.name ?? 'Unknown' }
-function teamName(league: League, team: TeamAssignment) { return team.playerIds.map(id => playerName(league, id).split(' ')[0]).join(' + ') }
+function teamName(league: League, team: TeamAssignment) { return team.playerIds.map(id => playerName(league, id)).join(' + ') }
 
 function Clubhouse({ onCourse, league, standings, onScore }: { onCourse?: LeagueEditors['saveCourse']; league: League; standings: ReturnType<typeof calculateStandings>; onScore?: () => void }) {
   const { season } = league; const complete = season.nights.filter(night => isNightComplete(night, season.players, season.config)); const next = season.nights.find(night => !isNightComplete(night, season.players, season.config)); const leaders = standings.filter(item => item.position === 1)
